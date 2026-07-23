@@ -20,7 +20,7 @@ Le release pubbliche devono derivare dal repository pubblico, superare i test e 
 
 ## Segnalazioni
 
-Le vulnerabilità sfruttabili non devono essere pubblicate in issue aperte. Il canale privato sarà indicato prima della pubblicazione del repository.
+Le vulnerabilità sfruttabili non devono essere pubblicate in issue aperte. Devono essere segnalate privatamente a `mcprojectlab@proton.me`.
 
 ## Confini
 
