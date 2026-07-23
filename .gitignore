@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-native/
+src-tauri/target/
+Guardiano EU.exe
+*.log
+.DS_Store
+Thumbs.db
+src-tauri/gen/
+*.pfx
+*.p12
+*.cer
+*.key
+*.mobileprovision

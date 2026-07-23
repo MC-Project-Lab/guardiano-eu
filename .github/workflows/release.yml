@@ -1,0 +1,85 @@
+name: Build attested native release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test e build
+        shell: pwsh
+        run: |
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+          cargo build --locked --release --manifest-path src-tauri/Cargo.toml
+      - name: Installa NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+      - name: Crea installer e hash
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist-native -Force | Out-Null
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer/windows.nsi
+          $file = "dist-native\Guardiano EU_0.1.0_x64-setup.exe"
+          $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash *Guardiano EU_0.1.0_x64-setup.exe" | Set-Content -LiteralPath "$file.sha256" -Encoding ascii
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist-native/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardiano-eu-windows
+          path: dist-native/*
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test e build
+        run: |
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+          cargo build --locked --release --manifest-path src-tauri/Cargo.toml
+      - name: Crea artefatto di verifica e hash
+        run: |
+          mkdir -p dist-native
+          tar -czf "dist-native/Guardiano-EU-macOS-${{ matrix.arch }}.tar.gz" -C src-tauri/target/release guardiano-eu
+          shasum -a 256 "dist-native/Guardiano-EU-macOS-${{ matrix.arch }}.tar.gz" > "dist-native/Guardiano-EU-macOS-${{ matrix.arch }}.tar.gz.sha256"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist-native/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardiano-eu-macos-${{ matrix.arch }}
+          path: dist-native/*
+
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Crea release non stabile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --draft --prerelease --title "Guardiano EU $GITHUB_REF_NAME" --notes "Build native verificabili. La pubblicazione stabile richiede firma Windows e firma/notarizzazione macOS."

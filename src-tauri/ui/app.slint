@@ -1,0 +1,820 @@
+import { Button, CheckBox, ComboBox, LineEdit, ScrollView, TextEdit } from "std-widgets.slint";
+
+export struct QuestionItem {
+    section: string,
+    text: string,
+    reference: string,
+    checked: bool,
+}
+
+component SectionTitle inherits Text {
+    color: #f4f7ff;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+component Label inherits Text {
+    color: #aebed8;
+    font-size: 13px;
+}
+
+component Box inherits Rectangle {
+    background: #0b2d66;
+    border-width: 1px;
+    border-color: #2455a4;
+    border-radius: 8px;
+}
+
+component SourceLink inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+    height: 38px;
+    background: source-touch.has-hover ? #173f78 : #102f63;
+    border-width: 1px;
+    border-color: #315b9c;
+    border-radius: 5px;
+
+    Text {
+        x: 14px;
+        width: parent.width - 28px;
+        height: parent.height;
+        text: root.text;
+        color: #f4f7ff;
+        font-size: 13px;
+        font-weight: 600;
+        horizontal-alignment: left;
+        vertical-alignment: center;
+
+    }
+
+    source-touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+component ColorButton inherits Rectangle {
+    in property <string> text;
+    in property <brush> fill;
+    in property <brush> hover-fill;
+    in property <brush> text-color: #f4f7ff;
+    in property <length> button-width: 180px;
+    in property <bool> active: true;
+    callback clicked;
+    width: root.button-width;
+    height: 38px;
+    background: !root.active ? #35415a : (button-touch.has-hover ? root.hover-fill : root.fill);
+    border-width: 1px;
+    border-color: root.active ? root.hover-fill : #56617a;
+    border-radius: 5px;
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        color: root.active ? root.text-color : #9da8bc;
+        font-size: 12px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    button-touch := TouchArea {
+        enabled: root.active;
+        clicked => { root.clicked(); }
+    }
+}
+component ActionCheck inherits Rectangle {
+    in-out property <bool> checked;
+    in property <string> text;
+    height: 28px;
+    background: transparent;
+
+    HorizontalLayout {
+        spacing: 10px;
+
+        Rectangle {
+            width: 18px;
+            height: 18px;
+            background: root.checked ? #6ea8ff : transparent;
+            border-width: 1px;
+            border-color: #aebed8;
+            border-radius: 3px;
+            Text {
+                text: root.checked ? "✓" : "";
+                color: #03143a;
+                font-size: 14px;
+                font-weight: 800;
+                horizontal-alignment: center;
+        
+            }
+        }
+        Text {
+            text: root.text;
+            color: #f4f7ff;
+            font-size: 13px;
+    
+        }
+        Rectangle { horizontal-stretch: 1; background: transparent; }
+    }
+
+    TouchArea {
+        clicked => { root.checked = !root.checked; }
+    }
+}
+export component MainWindow inherits Window {
+    title: "Guardiano EU";
+    preferred-width: 1120px;
+    preferred-height: 760px;
+    min-width: 900px;
+    min-height: 650px;
+    maximized: true;
+    background: #03143a;
+
+    in-out property <int> current-page: 0;
+    in property <int> project-count: 0;
+    in property <int> assessment-count: 0;
+    in property <int> event-count: 0;
+    in property <int> blocked-count: 0;
+    in property <string> last-assessment: "Nessun controllo eseguito.";
+    in property <int> question-number: 1;
+    in property <int> question-total: 36;
+    in property <string> question-section;
+    in property <string> question-reference;
+    in property <string> question-text;
+    in property <string> question-help;
+    in property <bool> question-answered: false;
+    in property <bool> question-answer: false;
+    in-out property <string> project-name;
+    in-out property <string> role: "Da definire";
+    in property <string> assessment-result;
+    in-out property <string> assessment-error;
+    in-out property <bool> assessment-started: false;
+    in property <int> evidence-coverage: 0;
+    in-out property <bool> monitoring: false;
+    in property <string> inbox-path;
+    in property <string> event-register;
+    in property <string> assessment-register;
+    in property <string> status-message;
+    in-out property <bool> report-saved: false;
+    in-out property <string> report-saved-path;
+    in-out property <string> evidence-dossier-path;
+    in property <string> summary-report;
+    in property <string> deadline-status;
+    in property <bool> deadline-reached: false;
+    in-out property <string> event-system: "";
+    in-out property <bool> event-affects-person: false;
+    in-out property <bool> event-human-oversight: false;
+    in-out property <bool> event-ai-interaction: false;
+    in-out property <bool> event-disclosure: false;
+    in-out property <bool> event-public-ai-content: false;
+    in-out property <bool> event-labelled: false;
+    in property <string> event-result;
+    in property <string> event-next-action;
+    in property <string> rejection-log: "Nessun file rifiutato.";
+
+    callback navigate(int);
+    callback start-assessment;
+    callback edit-assessment;
+    callback answer-and-next(bool);
+    callback previous-question;
+    callback evaluate-assessment;
+    callback reset-assessment;
+    callback toggle-monitoring;
+    callback inspect-event;
+    callback export-register;
+    callback export-summary;
+    callback export-event-report;
+    callback export-connection-kit;
+    callback export-word;
+    callback export-pdf;
+    callback create-evidence-dossier;
+    callback open-evidence-dossier;
+    callback open-ai-act;
+    callback open-ai-act-calendar;
+    callback open-ai-act-omnibus;
+    callback open-ai-act-transparency;
+    callback open-ai-act-checker;
+    callback open-ai-act-resources;
+    callback open-ai-act-code-signing;
+    callback open-feedback;
+    callback open-enterprise-request;
+    callback quit-app;
+
+    HorizontalLayout {
+        spacing: 0px;
+
+        Rectangle {
+            width: 210px;
+            background: #020d26;
+
+            VerticalLayout {
+                padding: 14px;
+                spacing: 8px;
+
+                HorizontalLayout {
+                    height: 76px;
+                    spacing: 10px;
+                    Image {
+                        source: @image-url("../../assets/guardiano-eu-logo.png");
+                        source-clip-x: 308;
+                        source-clip-y: 22;
+                        source-clip-width: 503;
+                        source-clip-height: 965;
+                        width: 52px;
+                        height: 64px;
+                        image-fit: contain;
+                    }
+                    Text {
+                        text: "GUARDIANO EU";
+                        color: #f4f7ff;
+                        horizontal-stretch: 1;
+                        font-size: 11px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                                    }
+                }
+                Button { text: "Home"; clicked => { root.navigate(0); } }
+                Button { text: "Controllo guidato"; clicked => { root.navigate(1); } }
+                Button { text: "Controlla operazione"; clicked => { root.navigate(2); } }
+                Button { text: "Controllo automatico"; clicked => { root.navigate(3); } }
+                Button { text: "Registro"; clicked => { root.navigate(4); } }
+                Button { text: "Normativa"; clicked => { root.navigate(5); } }
+                Button { text: "Guida"; clicked => { root.navigate(6); } }
+                Button { text: "Feedback"; clicked => { root.navigate(7); } }
+                Button { text: "Versione Aziende"; clicked => { root.navigate(8); } }
+
+                Rectangle { vertical-stretch: 1; background: transparent; }
+                Button { text: "Esci"; clicked => { root.quit-app(); } }
+                Text {
+                    text: "Dati locali · offline";
+                    color: #6ea8ff;
+                    font-size: 11px;
+                }
+                Text {
+                    text: "Realizzato da MCProjectLab";
+                    color: #94a9c8;
+                    font-size: 11px;
+                }
+            }
+        }
+
+        Rectangle {
+            background: #061b46;
+
+            VerticalLayout {
+                spacing: 0px;
+
+                if root.current-page == 0: ScrollView {
+                    vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 16px;
+
+                    HorizontalLayout {
+                        height: 22px;
+                        spacing: 8px;
+                        Rectangle {
+                            width: 30px;
+                            height: 20px;
+                            background: #003399;
+                            border-radius: 2px;
+                            Rectangle { x: 14px; y: 2px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 18px; y: 3px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 21px; y: 5px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 22px; y: 9px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 21px; y: 13px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 18px; y: 15px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 14px; y: 16px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 10px; y: 15px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 7px; y: 13px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 6px; y: 9px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 7px; y: 5px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                            Rectangle { x: 10px; y: 3px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
+                        }
+                        Text { text: "REGOLAMENTO (UE) 2024/1689"; color: #6ea8ff; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                    }
+                    Text { text: root.deadline-status; color: root.deadline-reached ? #ff7884 : #ffcc00; font-size: 13px; font-weight: 700; }
+                    SectionTitle { text: "Dal controllo alle azioni, tutto sul tuo computer."; }
+                    Label { text: "Verifica quali regole dell'AI Act si applicano e conserva i risultati."; wrap: word-wrap; }
+
+                    Box {
+                        height: 185px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 9px;
+                            Text { text: "Controlla e documenta"; color: #6ea8ff; font-weight: 700; }
+                            Text { text: "Il checker ufficiale aiuta a comprendere le regole. Guardiano EU salva il controllo, indica le azioni e conserva lo storico sul computer."; color: #e6efff; wrap: word-wrap; }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Button { text: "Avvia controllo guidato"; clicked => { root.reset-assessment(); root.navigate(1); } }
+                                Button { text: "Controlla un'operazione"; clicked => { root.navigate(2); } }
+                                Button { text: "Apri checker ufficiale UE"; clicked => { root.open-ai-act-checker(); } }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                            }
+                        }
+                    }
+
+                    Box {
+                        height: 210px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 7px;
+                            Text { text: "Da dove iniziare"; color: #6ea8ff; font-size: 18px; font-weight: 700; }
+                            Text { text: "1. Registra il sistema con le 36 domande e confronta le fonti ufficiali."; color: #f4f7ff; }
+                            Text { text: "2. Completa le azioni, salva il report e raccogli le prove indicate."; color: #f4f7ff; }
+                            Text { text: "3. Controlla una singola operazione quando devi decidere se procedere."; color: #f4f7ff; }
+                            Text { text: "4. Il controllo automatico è facoltativo. Serve a controllare operazioni inviate da un altro programma, per esempio un chatbot o un gestionale."; color: #f4f7ff; }
+                            Text { text: "5. Apri il Registro per seguire controlli e operazioni nel tempo."; color: #f4f7ff; }
+                        }
+                    }
+                    Box {
+                        height: 130px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 7px;
+                            Text { text: "Sistemi controllati: " + root.project-count; color: #f4f7ff; font-size: 16px; }
+                            Text { text: "Controlli guidati salvati: " + root.assessment-count; color: #f4f7ff; font-size: 16px; }
+                            Text { text: "Operazioni verificate: " + root.event-count; color: #f4f7ff; font-size: 16px; }
+                            Text { text: "Operazioni da non eseguire: " + root.blocked-count; color: root.blocked-count > 0 ? #ff7884 : #f4f7ff; font-size: 16px; }
+                        }
+                    }
+
+                    Box {
+                        min-height: 120px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 6px;
+                            Text { text: root.blocked-count == 0 ? "Registro: nessuna operazione bloccata" : root.blocked-count == 1 ? "Registro: 1 operazione bloccata" : "Registro: " + root.blocked-count + " operazioni bloccate"; color: root.blocked-count > 0 ? #ff7884 : #6ea8ff; font-size: 18px; font-weight: 700; }
+                            Text { text: "Ultimo controllo"; color: #f4f7ff; font-weight: 700; }
+                            Text { text: root.last-assessment; color: #afc0db; wrap: word-wrap; }
+                        }
+                    }
+                }
+            }
+
+            if root.current-page == 1: ScrollView {
+                    vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 12px;
+
+                    SectionTitle { height: 32px; vertical-stretch: 0; text: "Controllo guidato AI Act"; }
+                    if root.assessment-result == "": Label { height: 20px; vertical-stretch: 0; text: "36 domande per capire quali regole si applicano, cosa manca e cosa fare."; wrap: word-wrap; }
+                    if root.assessment-result == "": HorizontalLayout {
+                        height: 20px;
+                        vertical-stretch: 0;
+                        spacing: 4px;
+                        Text { text: "Che cosa fa principalmente il sistema?"; color: #afc0db; font-size: 13px; }
+                        Text { text: "* campo obbligatorio"; color: #ffcc00; font-size: 12px; font-weight: 700; }
+                        Text { text: "· Art. 3, punto 12"; color: #afc0db; font-size: 13px; }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                    }
+                    if root.assessment-result == "": ComboBox {
+                        height: 42px;
+                        vertical-stretch: 0;
+                        model: ["Scegli dal menu", "Chatbot o assistente virtuale", "Creazione o modifica di testi, immagini, audio o video", "Riconoscimento o analisi biometrica", "Gestione di infrastrutture critiche", "Istruzione o formazione", "Selezione o gestione del personale", "Accesso a servizi essenziali, credito o assicurazioni", "Attività delle forze dell'ordine", "Migrazione, asilo o controllo delle frontiere", "Giustizia o processi democratici", "Componente di sicurezza di un prodotto", "Altro"];
+                        selected(value) => {
+                            if value != "Scegli dal menu" {
+                                root.project-name = value;
+                            }
+                        }
+                    }
+                    if root.assessment-result == "": HorizontalLayout {
+                        height: 20px;
+                        vertical-stretch: 0;
+                        spacing: 4px;
+                        Text { text: "Ruolo rispetto al sistema"; color: #afc0db; font-size: 13px; }
+                        Text { text: "* campo obbligatorio"; color: #ffcc00; font-size: 12px; font-weight: 700; }
+                        Text { text: "· Art. 3"; color: #afc0db; font-size: 13px; }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                    }
+                    if root.assessment-result == "": ComboBox {
+                        height: 42px;
+                        vertical-stretch: 0;
+                        model: ["Scegli", "Fornitore", "Utilizzatore", "Importatore", "Distributore", "Rappresentante autorizzato"];
+                        selected(value) => {
+                            root.role = value == "Scegli" ? "Da definire" : value;
+                        }
+                    }
+                    if root.assessment-result == "" && root.assessment-error != "": Text { height: 24px; vertical-stretch: 0; text: root.assessment-error; color: #ff7884; font-size: 13px; font-weight: 700; wrap: word-wrap; }
+                    if root.assessment-result == "" && !root.assessment-started: Box {
+                        height: 100px;
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 5px;
+                            Text { text: "FORNITORE — crea o fa creare il sistema di intelligenza artificiale e lo offre con il proprio nome, anche gratuitamente."; color: #e6efff; font-size: 12px; wrap: word-wrap; }
+                            Text { text: "UTILIZZATORE — usa per lavoro un sistema di intelligenza artificiale realizzato da altri, sotto la propria responsabilità."; color: #c4d3ea; font-size: 12px; wrap: word-wrap; }
+                            Text { text: "ALTRI RUOLI — importatore, distributore o rappresentante autorizzato."; color: #c4d3ea; font-size: 12px; wrap: word-wrap; }
+                        }
+                    }
+
+                    if root.assessment-result == "" && !root.assessment-started: Box {
+                        height: 285px;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 12px;
+                            Text { text: "Prima di iniziare"; color: #6ea8ff; font-size: 20px; font-weight: 700; }
+                            Text { text: "Prima inserisci i dati richiesti e scegli il tuo ruolo. Poi rispondi a 36 domande divise in 7 sezioni per capire se l'AI Act si applica, quali rischi esistono e quali controlli documentare."; color: #e6efff; wrap: word-wrap; }
+                            Text { text: "Rispondi SÌ quando la frase descrive davvero il progetto e NO quando non lo descrive o il controllo non è presente. Non cercare la risposta ‘giusta’: Guardiano EU valuta ogni risposta secondo la regola indicata."; color: #c4d3ea; wrap: word-wrap; }
+                            Text { text: "Alla fine riceverai un risultato SÌ oppure NO, il motivo e cosa fare. Nella pagina del report potrai creare il fascicolo delle prove con report, checklist e cartella per i documenti. Tutto resta su questo computer."; color: #c4d3ea; wrap: word-wrap; }
+                            Rectangle { vertical-stretch: 1; background: transparent; }
+                            Button { text: "Inizia le 36 domande"; clicked => { root.start-assessment(); } }
+                        }
+                    }
+
+                    if root.assessment-result == "" && root.assessment-started: Box {
+                        height: 310px;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 12px;
+                            HorizontalLayout {
+                                Text { text: root.question-section + " · " + root.question-reference; color: #6ea8ff; font-size: 13px; font-weight: 700; }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                Text { text: "Domanda " + root.question-number + " di " + root.question-total; color: #afc0db; font-size: 13px; }
+                            }
+                            Rectangle { height: 5px; background: #183c70; border-radius: 3px; Rectangle { width: parent.width * root.question-number / root.question-total; height: parent.height; background: #6ea8ff; border-radius: 3px; } }
+                            Text { text: root.question-number + ". " + root.question-text; color: #f4f7ff; font-size: 19px; font-weight: 700; wrap: word-wrap; }
+                            Text { text: "In parole semplici: " + root.question-help; color: #c4d3ea; font-size: 12px; wrap: word-wrap; }
+                            Text { text: root.question-answered ? (root.question-answer ? "Risposta registrata: SÌ" : "Risposta registrata: NO") : "Scegli una risposta per continuare"; color: root.question-answered ? #6ea8ff : #ffcc00; font-size: 12px; }
+                            Rectangle { vertical-stretch: 1; background: transparent; }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Button { text: "SÌ — continua"; clicked => { root.answer-and-next(true); } }
+                                Button { text: "NO — continua"; clicked => { root.answer-and-next(false); } }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                Button { text: "Indietro"; enabled: root.question-number > 1; clicked => { root.previous-question(); } }
+                            }
+                        }
+                    }
+
+                    if root.assessment-result == "" && root.question-number == root.question-total: Text {
+                        text: root.question-answered ? "Hai completato le 36 domande. Per terminare il controllo, calcolare il risultato e salvarlo, premi il pulsante qui sotto." : "Ultima domanda: scegli SÌ oppure NO per poter terminare il controllo.";
+                        color: root.question-answered ? #6ea8ff : #ffcc00;
+                        font-size: 13px;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+                    if root.assessment-result == "": HorizontalLayout {
+                        height: 42px;
+                        vertical-stretch: 0;
+                        spacing: 6px;
+                        if root.question-number == root.question-total: Button { height: 40px; text: "Termina, calcola e salva il report"; enabled: root.question-answered; clicked => { root.evaluate-assessment(); } }
+                        Button { height: 40px; text: "Cancella risposte e ricomincia"; clicked => { root.reset-assessment(); } }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                    }
+
+                    if root.assessment-result != "": Box {
+                        height: 760px;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 12px;
+                            Text { text: "Report completo del controllo"; color: #6ea8ff; font-size: 20px; font-weight: 700; }
+                            Text { text: "Controlli richiesti già presenti: " + root.evidence-coverage + "%"; color: #f4f7ff; font-weight: 700; }
+                            Text { text: "SÌ = nessun blocco rilevato dalle risposte. NO = sono richieste azioni. DA VERIFICARE = mancano informazioni per concludere."; color: #c4d3ea; font-size: 12px; wrap: word-wrap; }
+                            TextEdit { text: root.assessment-result; read-only: true; wrap: word-wrap; vertical-stretch: 1; }
+                            Text { text: "Il controllo è salvato. Puoi esportare una copia del report, correggere le risposte oppure terminare questo controllo e iniziarne uno nuovo."; color: #c4d3ea; font-size: 12px; wrap: word-wrap; }
+                            Text { text: "Salva una copia del report"; color: #f4f7ff; font-size: 13px; font-weight: 700; }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Button { text: "Testo (.txt)"; clicked => { root.export-summary(); } }
+                                Button { text: "Word (.rtf)"; clicked => { root.export-word(); } }
+                                Button { text: "PDF (.pdf)"; clicked => { root.export-pdf(); } }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                            }
+                            Text { text: "Fascicolo delle prove"; color: #f4f7ff; font-size: 13px; font-weight: 700; }
+                            Text { text: "Crea una cartella separata per questo controllo con report, checklist e spazio per i documenti. Un secondo clic aggiorna lo stesso fascicolo."; color: #c4d3ea; font-size: 12px; wrap: word-wrap; }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                ColorButton { text: "Crea fascicolo delle prove"; button-width: 210px; fill: #ffcc00; hover-fill: #ffe16a; text-color: #03143a; clicked => { root.create-evidence-dossier(); } }
+                                ColorButton { text: "Apri fascicolo"; button-width: 150px; fill: #1769c2; hover-fill: #6ea8ff; active: root.evidence-dossier-path != ""; clicked => { root.open-evidence-dossier(); } }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                            }
+                            if root.evidence-dossier-path != "": Text { text: root.evidence-dossier-path; color: #6ea8ff; font-size: 11px; wrap: word-wrap; }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                ColorButton { text: "Correggi risposte"; button-width: 170px; fill: #b86b00; hover-fill: #e59a24; clicked => { root.edit-assessment(); } }
+                                ColorButton { text: "Nuovo controllo"; button-width: 160px; fill: #2455a4; hover-fill: #477dce; clicked => { root.reset-assessment(); } }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.current-page == 2: ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 14px;
+
+                    SectionTitle { height: 32px; vertical-stretch: 0; text: "Controlla un'operazione"; }
+                    Label { height: 22px; vertical-stretch: 0; text: "Controllo manuale per tutti. Completa i tre passaggi e leggi cosa fare prima di procedere."; wrap: word-wrap; }
+
+                    Box {
+                        height: root.event-result == "" ? 500px : 680px;
+                        VerticalLayout {
+                            padding: 18px;
+                            spacing: 10px;
+                            Text { height: 24px; vertical-stretch: 0; text: "1. Indica il sistema"; color: #6ea8ff; font-size: 17px; font-weight: 700; }
+                            Text { height: 18px; vertical-stretch: 0; text: "* Campi obbligatori"; color: #ffcc00; font-size: 12px; font-weight: 700; }
+                            HorizontalLayout {
+                                height: 20px;
+                                vertical-stretch: 0;
+                                spacing: 4px;
+                                Text { text: "Nome del sistema"; color: #afc0db; font-size: 13px; }
+                                Text { text: "*"; color: #ffcc00; font-size: 13px; font-weight: 700; }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                            }
+                            LineEdit { height: 38px; vertical-stretch: 0; text <=> root.event-system; placeholder-text: "Es. Assistente clienti"; }
+
+                            Text { height: 24px; vertical-stretch: 0; text: "2. Descrivi l'operazione"; color: #6ea8ff; font-size: 17px; font-weight: 700; }
+                            Label { height: 20px; vertical-stretch: 0; text: "Metti la spunta soltanto alle frasi vere."; wrap: word-wrap; }
+
+                            HorizontalLayout {
+                                height: 190px;
+                                vertical-stretch: 0;
+                                spacing: 22px;
+                                VerticalLayout {
+                                    spacing: 8px;
+                                    Text { height: 20px; vertical-stretch: 0; text: "Cosa fa l'operazione * campo obbligatorio"; color: #ffcc00; font-size: 14px; font-weight: 700; }
+                                    ActionCheck { text: "Influenza una persona"; checked <=> root.event-affects-person; }
+                                    ActionCheck { text: "Fa interagire una persona con un sistema di intelligenza artificiale"; checked <=> root.event-ai-interaction; }
+                                    ActionCheck { text: "Pubblica contenuti creati dall'intelligenza artificiale"; checked <=> root.event-public-ai-content; }
+                                }
+                                VerticalLayout {
+                                    spacing: 8px;
+                                    Text { height: 20px; vertical-stretch: 0; text: "Protezioni presenti"; color: #ffcc00; font-size: 14px; font-weight: 700; }
+                                    ActionCheck { text: "È prevista una persona che controlla"; checked <=> root.event-human-oversight; }
+                                    ActionCheck { text: "La persona sa che sta interagendo con l'intelligenza artificiale"; checked <=> root.event-disclosure; }
+                                    ActionCheck { text: "Il contenuto è indicato chiaramente come creato dall'intelligenza artificiale"; checked <=> root.event-labelled; }
+                                }
+                            }
+
+                            Button { height: 44px; vertical-stretch: 0; text: "3. Ottieni il risultato"; clicked => { root.inspect-event(); } }
+
+                            if root.event-result != "": Box {
+                                height: 165px;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
+                                    Text { text: root.event-next-action; color: root.event-next-action == "PUOI PROCEDERE" ? #6ea8ff : #ffcc00; font-size: 20px; font-weight: 800; }
+                                    Text { text: root.event-result; color: #f4f7ff; wrap: word-wrap; }
+                                    Button { text: "Esporta report di monitoraggio"; clicked => { root.export-event-report(); } }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle { height: 36px; background: transparent; }
+                }
+            }
+
+            if root.current-page == 3: ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 14px;
+
+                    SectionTitle { text: "Controllo automatico"; }
+                    Label { text: "Funzione avanzata e facoltativa, riservata ai progetti collegati a Guardiano EU. A ogni apertura dell'app parte DISATTIVATA."; wrap: word-wrap; }
+
+                    Box {
+                        height: 285px;
+                        VerticalLayout {
+                            padding: 18px;
+                            spacing: 12px;
+                            Text { text: root.monitoring ? "STATO: ATTIVO" : "STATO: DISATTIVATO"; color: root.monitoring ? #6ea8ff : #ffcc00; font-size: 18px; font-weight: 800; }
+                            Text { text: root.monitoring ? "Hai attivato la lettura automatica della cartella. Guardiano EU ora aspetta file dai progetti collegati. Se nessun progetto invia file, non succede nulla." : "Il controllo automatico non legge la cartella. Il controllo manuale continua a funzionare."; color: root.monitoring ? #f4f7ff : #aebed8; font-size: 13px; font-weight: 700; wrap: word-wrap; }
+                            Label { text: "Quando è attivo, Guardiano EU controlla ogni 2,5 secondi soltanto i file ricevuti nella cartella indicata. Non osserva il computer e non intercetta altri programmi."; wrap: word-wrap; }
+                            Button { text: root.monitoring ? "Disattiva controllo automatico" : "Attiva controllo automatico"; clicked => { root.toggle-monitoring(); } }
+                            Text { text: "Cartella usata dai progetti collegati:"; color: #f4f7ff; font-size: 13px; font-weight: 700; }
+                            Text { text: root.inbox-path; color: #6ea8ff; font-family: "Consolas"; font-size: 12px; wrap: word-wrap; }
+                        }
+                    }
+
+                    Box {
+                        height: 285px;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "Come collegare un progetto"; color: #6ea8ff; font-size: 18px; font-weight: 700; }
+                            Label { text: "Per progetto si intende un software o servizio: per esempio chatbot, selezione del personale, credito, istruzione, biometria, creazione di contenuti o gestione di servizi essenziali."; wrap: word-wrap; }
+                            Label { text: "1. Copia il percorso della cartella mostrata sopra."; wrap: word-wrap; }
+                            Label { text: "2. Consegna il percorso e il formato indicato nella Guida a chi gestisce il progetto."; wrap: word-wrap; }
+                            Label { text: "3. Il software deve salvare un file per ogni operazione. Ogni file deve indicare il nome del sistema: è obbligatorio."; wrap: word-wrap; }
+                            Label { text: "4. Premi Prepara collegamento e consegna i file esportati a chi gestisce il software."; wrap: word-wrap; }
+                            Button { text: "Prepara collegamento"; clicked => { root.export-connection-kit(); } }
+                            Label { text: "5. Quando il software invia correttamente i file, premi Attiva controllo automatico."; wrap: word-wrap; }
+                            HorizontalLayout { spacing: 8px; Button { text: "Apri Guida al collegamento"; clicked => { root.navigate(6); } } Button { text: "Apri Normativa e fonti"; clicked => { root.navigate(5); } } Rectangle { horizontal-stretch: 1; background: transparent; } }
+                        }
+                    }
+
+                    Text { text: "Cosa succede ai file ricevuti"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
+                    Label { text: "I file validi vengono controllati e registrati. I file non validi vengono separati e qui compare il motivo."; wrap: word-wrap; }
+
+                    Text { text: "File non accettati"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
+                    Box {
+                        min-height: 160px;
+                        Text { x: 12px; y: 10px; width: parent.width - 24px; height: parent.height - 20px; text: root.rejection-log; color: root.rejection-log == "Nessun file rifiutato." ? #aebed8 : #ffcc00; font-family: "Consolas"; font-size: 12px; wrap: word-wrap; }
+                    }
+                    Rectangle { height: 36px; background: transparent; }
+                }
+            }
+            if root.current-page == 4: ScrollView {
+                    vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        SectionTitle { text: "Registro locale"; }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                        Button { text: "Report .txt"; clicked => { root.export-summary(); } }
+                        Button { text: "Registro .json"; clicked => { root.export-register(); } }
+                    }
+                    Label { text: "Qui trovi i Controlli guidati e le operazioni salvate sul computer. Report .txt esporta l'ultimo Controllo guidato; Registro .json esporta l'intero storico."; wrap: word-wrap; }
+                    Text { text: "Operazioni controllate"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
+                    Box { min-height: 220px; Text { x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px; text: root.event-register; color: #b7c8e2; font-family: "Consolas"; font-size: 12px; wrap: word-wrap; } }
+                    Text { text: "Controlli guidati"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
+                    Box { min-height: 180px; Text { x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px; text: root.assessment-register; color: #b7c8e2; font-family: "Consolas"; font-size: 12px; wrap: word-wrap; } }
+                }
+            }
+
+            if root.current-page == 5: ScrollView {
+                    vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 12px;
+                    SectionTitle { text: "Normativa"; }
+                    Label { text: "Qui trovi le regole usate dal controllo, le scadenze principali, le fonti ufficiali e la data dell'ultimo aggiornamento. Le date possono variare secondo il ruolo e il tipo di rischio."; wrap: word-wrap; }
+                    Box {
+                        height: 130px;
+                        VerticalLayout {
+                            padding: 15px;
+                            spacing: 6px;
+                            Text { text: "MODULO AI ACT · ATTIVO · VERSIONE 0.1.0"; color: #6ea8ff; font-weight: 700; }
+                            Text { text: "Regolamento (UE) 2024/1689"; color: #f4f7ff; font-size: 18px; }
+                            Text { text: "Regole usate per valutare rischi, controlli, informazioni alle persone e singole operazioni. Fonti verificate il 20/07/2026."; color: #afc0db; wrap: word-wrap; }
+                        }
+                    }
+                    Text { text: root.deadline-status; color: root.deadline-reached ? #ff7884 : #ffcc00; font-size: 15px; font-weight: 700; }
+                    Text { text: "Scadenze principali"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
+                    Box {
+                        height: 160px;
+                        Text { x: 14px; y: 12px; width: parent.width - 28px; text: "02/02/2025 — pratiche vietate e formazione sull'intelligenza artificiale\n\n02/08/2025 — gestione e obblighi GPAI\n\n02/08/2026 — applicazione generale prevista dal testo originario\n\nOmnibus AI adottato il 29/06/2026: nuove scadenze alto rischio 02/12/2027 e 02/08/2028; entrata in vigore dopo pubblicazione GUUE."; color: #c4d3ea; font-size: 13px; }
+                    }
+                    Text { text: "Fonti ufficiali"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
+                    Box {
+                        height: 92px;
+                        vertical-stretch: 0;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 6px;
+                            Text { text: "Articolo 50 e Code of Practice"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Gli obblighi di trasparenza si applicano quando ricorrono i casi previsti. L'adesione al Code of Practice è volontaria e non sostituisce le misure richieste dall'articolo 50."; wrap: word-wrap; }
+                        }
+                    }
+                    Box {
+                        height: 330px;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 8px;
+                            SourceLink { text: "Apri il testo ufficiale del Regolamento AI Act"; clicked => { root.open-ai-act(); } }
+                            SourceLink { text: "Apri regole e calendario della Commissione europea"; clicked => { root.open-ai-act-calendar(); } }
+                            SourceLink { text: "Apri l'aggiornamento del Consiglio dell'Unione europea"; clicked => { root.open-ai-act-omnibus(); } }
+                            SourceLink { text: "Apri le linee guida sull'articolo 50"; clicked => { root.open-ai-act-transparency(); } }
+                            SourceLink { text: "Apri il Compliance Checker ufficiale"; clicked => { root.open-ai-act-checker(); } }
+                            SourceLink { text: "Apri le Risorse ufficiali AI Act"; clicked => { root.open-ai-act-resources(); } }
+                            SourceLink { text: "Apri informazioni e firma volontaria del Code of Practice"; clicked => { root.open-ai-act-code-signing(); } }
+                        }
+                    }
+                }
+            }
+
+            if root.current-page == 6: ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 10px;
+                    SectionTitle { height: 32px; vertical-stretch: 0; text: "Guida rapida"; }
+                    Label { height: 32px; vertical-stretch: 0; color: #c4d3ea; font-size: 15px; text: "Guardiano EU serve a capire quali regole dell'AI Act si applicano e cosa fare dopo il controllo."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "1. Esegui il Controllo guidato"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
+                    Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Scegli l'uso del sistema e il tuo ruolo. Rispondi alle 36 domande. Alla fine premi Termina, calcola e salva il report."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "2. Leggi il risultato"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
+                    Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "SÌ: dalle risposte non risultano blocchi. NO: devi completare le azioni indicate. DA VERIFICARE: mancano informazioni per concludere."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "3. Salva il report e crea il fascicolo"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
+                    Label { height: 48px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Esporta il report in formato testo, Word o PDF. Premi Crea fascicolo delle prove: Guardiano EU apre una cartella con report, checklist e Documenti da inserire. Copia lì i documenti reali richiesti dalla checklist."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "4. Controlla un'operazione"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
+                    Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Indica il sistema, seleziona cosa fa l'operazione e quali protezioni sono presenti. Il risultato indica: PUOI PROCEDERE, CONTROLLA PRIMA oppure NON PROCEDERE."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "5. Controllo automatico — facoltativo"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
+                    Label { height: 68px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Un progetto può essere, per esempio, un chatbot, un sistema per il personale, il credito, l'istruzione, la biometria, i contenuti o i servizi essenziali. Per collegarlo, copia il percorso mostrato nella pagina Controllo automatico e consegnalo, insieme al formato indicato nella Guida, a chi gestisce il progetto. Il progetto deve salvare in quella cartella un file per ogni operazione. Poi premi Attiva controllo automatico. Se non hai un progetto da collegare, lascialo disattivato."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "Dati e privacy"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
+                    Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Controlli e report restano sul computer. Le fonti ufficiali e il modulo feedback si aprono nel browser soltanto quando premi il relativo pulsante."; wrap: word-wrap; }
+
+                    Text { height: 26px; vertical-stretch: 0; text: "Fonte ufficiale"; color: #ffcc00; font-size: 19px; font-weight: 700; }
+                    SourceLink { height: 40px; vertical-stretch: 0; text: "Apri il testo ufficiale del Regolamento AI Act"; clicked => { root.open-ai-act(); } }
+
+                    Box {
+                        vertical-stretch: 0;
+                        background: #0b2d66;
+                        border-color: #2455a4;
+                        height: 82px;
+                        Text { x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px; text: "Guardiano EU aiuta a controllare e documentare il sistema. Non invia automaticamente il report e non sostituisce le decisioni del responsabile."; color: #e6efff; vertical-alignment: center; wrap: word-wrap; }
+                    }
+                }
+            }
+            if root.current-page == 7: ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 14px;
+                    SectionTitle { height: 32px; vertical-stretch: 0; text: "Feedback"; }
+                    Label { height: 36px; vertical-stretch: 0; text: "Guardiano EU è gratuito. Puoi inviare privatamente una recensione positiva, segnalare un problema o proporre un miglioramento."; wrap: word-wrap; font-size: 14px; }
+                    Box {
+                        height: 150px;
+                        vertical-stretch: 0;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 10px;
+                            Text { height: 24px; vertical-stretch: 0; text: "Invio volontario"; color: #ffcc00; font-size: 18px; font-weight: 700; }
+                            Label { height: 40px; vertical-stretch: 0; text: "L'app non invia automaticamente dati, risposte o informazioni personali. Il modulo si apre nel browser e il feedback viene trasmesso soltanto quando premi Invia feedback."; wrap: word-wrap; font-size: 14px; }
+                            Button { height: 40px; vertical-stretch: 0; text: "Apri il modulo feedback privato"; clicked => { root.open-feedback(); } }
+                        }
+                    }
+                    Label { height: 20px; vertical-stretch: 0; text: "Il modulo è gestito da MCProjectLab e non pubblica commenti sul sito."; wrap: word-wrap; }
+                    Rectangle { vertical-stretch: 1; background: transparent; }
+                }
+            }
+
+            if root.current-page == 8: ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 12px;
+                    SectionTitle { height: 32px; vertical-stretch: 0; text: "Versione Aziende"; }
+                    Label { height: 38px; vertical-stretch: 0; text: "Soluzioni professionali personalizzate, disponibili su richiesta per organizzazioni e gruppi di lavoro."; wrap: word-wrap; font-size: 14px; }
+                    Box {
+                        height: 450px;
+                        vertical-stretch: 0;
+                        VerticalLayout {
+                            padding: 18px;
+                            spacing: 8px;
+                            Text { text: "Collegamenti ai software aziendali"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Controllo delle operazioni inviate da chatbot, gestionali o sistemi interni."; wrap: word-wrap; }
+                            Text { text: "Lavoro in gruppo"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Più utenti possono partecipare con ruoli, responsabilità e approvazioni distinte."; wrap: word-wrap; }
+                            Text { text: "Scadenze e promemoria"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Avvisi per controlli da ripetere, documenti mancanti e scadenze normative."; wrap: word-wrap; }
+                            Text { text: "Fascicoli e report aziendali"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Raccolta ordinata di prove e report relativi a più sistemi."; wrap: word-wrap; }
+                            Text { text: "Report personalizzati"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Report con logo, intestazione, sezioni e formato concordati con l'organizzazione."; wrap: word-wrap; }
+                            Text { text: "Altri moduli normativi"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Controlli e scadenze dedicati alle normative richieste."; wrap: word-wrap; }
+                            Text { text: "Configurazione e aggiornamenti"; color: #6ea8ff; font-size: 16px; font-weight: 700; }
+                            Label { text: "Preparazione iniziale e aggiornamento delle regole utilizzate."; wrap: word-wrap; }
+                        }
+                    }
+                    Button { height: 40px; vertical-stretch: 0; text: "Richiedi informazioni"; clicked => { root.open-enterprise-request(); } }
+                    Label { height: 38px; vertical-stretch: 0; text: "Il modulo si apre nel browser. Guardiano EU resta aperto: per tornare, selezionalo dalla barra delle applicazioni."; wrap: word-wrap; font-size: 13px; }
+                    Rectangle { vertical-stretch: 1; background: transparent; }
+                }
+            }
+
+            Rectangle { height: 14px; background: transparent; }
+            if root.report-saved: Rectangle {
+                height: 78px;
+                background: #ffcc00;
+                border-radius: 6px;
+                HorizontalLayout {
+                    padding: 10px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        spacing: 3px;
+                        Text { text: "REPORT SALVATO"; color: #061b46; font-size: 17px; font-weight: 800; }
+                        Text { text: root.report-saved-path; color: #061b46; font-size: 12px; wrap: word-wrap; }
+                    }
+                    Button { text: "OK"; clicked => { root.report-saved = false; } }
+                }
+            }
+            if root.status-message != "": Rectangle {
+                    height: 34px;
+                    background: #173f78;
+                    border-radius: 6px;
+                    Text { x: 10px; width: parent.width - 20px; text: root.status-message; color: #f4f7ff; vertical-alignment: center; }
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
