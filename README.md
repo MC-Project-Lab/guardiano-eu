@@ -22,6 +22,16 @@ Pagina ufficiale: https://www.mcprojectlab.com/guardiano-eu.html
 - risposte, report e Registro restano sul computer;
 - le pagine esterne si aprono nel browser soltanto quando l'utente preme il relativo pulsante.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- Committer e reviewer: Maurizio Cirio / [MC-Project-Lab](https://github.com/MC-Project-Lab).
+- Approver delle release: Maurizio Cirio / [MC-Project-Lab](https://github.com/MC-Project-Lab).
+- Ogni artefatto firmato deve derivare dal repository pubblico e dalla pipeline GitHub Actions.
+- Ogni richiesta di firma richiede l'approvazione esplicita dell'approver.
+- Il programma non trasferisce informazioni verso sistemi in rete, salvo un'azione esplicita dell'utente per aprire una pagina esterna.
+
 ## Download
 
 La versione Windows è disponibile nella [pagina ufficiale di Guardiano EU](https://www.mcprojectlab.com/guardiano-eu.html).
