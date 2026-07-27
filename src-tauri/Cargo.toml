@@ -1,6 +1,6 @@
 [package]
 name = "guardiano-eu"
-version = "0.1.0"
+version = "1.0.2"
 description = "Controllore locale e modulare di governance normativa"
 authors = ["MCProjectLab"]
 edition = "2021"

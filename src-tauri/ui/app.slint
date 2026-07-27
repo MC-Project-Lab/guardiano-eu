@@ -134,7 +134,7 @@ export component MainWindow inherits Window {
     in property <int> blocked-count: 0;
     in property <string> last-assessment: "Nessun controllo eseguito.";
     in property <int> question-number: 1;
-    in property <int> question-total: 36;
+    in property <int> question-total: 40;
     in property <string> question-section;
     in property <string> question-reference;
     in property <string> question-text;
@@ -288,7 +288,7 @@ export component MainWindow inherits Window {
                             Rectangle { x: 7px; y: 5px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
                             Rectangle { x: 10px; y: 3px; width: 2px; height: 2px; border-radius: 1px; background: #ffcc00; }
                         }
-                        Text { text: "REGOLAMENTO (UE) 2024/1689"; color: #6ea8ff; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                        Text { text: "REGOLAMENTI (UE) 2024/1689 E 2026/1744"; color: #6ea8ff; font-size: 12px; font-weight: 700; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
                     }
                     Text { text: root.deadline-status; color: root.deadline-reached ? #ff7884 : #ffcc00; font-size: 13px; font-weight: 700; }
@@ -318,7 +318,7 @@ export component MainWindow inherits Window {
                             padding: 16px;
                             spacing: 7px;
                             Text { text: "Da dove iniziare"; color: #6ea8ff; font-size: 18px; font-weight: 700; }
-                            Text { text: "1. Registra il sistema con le 36 domande e confronta le fonti ufficiali."; color: #f4f7ff; }
+                            Text { text: "1. Registra il sistema con le 40 domande e confronta le fonti ufficiali."; color: #f4f7ff; }
                             Text { text: "2. Completa le azioni, salva il report e raccogli le prove indicate."; color: #f4f7ff; }
                             Text { text: "3. Controlla una singola operazione quando devi decidere se procedere."; color: #f4f7ff; }
                             Text { text: "4. Il controllo automatico è facoltativo. Serve a controllare operazioni inviate da un altro programma, per esempio un chatbot o un gestionale."; color: #f4f7ff; }
@@ -357,7 +357,7 @@ export component MainWindow inherits Window {
                     spacing: 12px;
 
                     SectionTitle { height: 32px; vertical-stretch: 0; text: "Controllo guidato AI Act"; }
-                    if root.assessment-result == "": Label { height: 20px; vertical-stretch: 0; text: "36 domande per capire quali regole si applicano, cosa manca e cosa fare."; wrap: word-wrap; }
+                    if root.assessment-result == "": Label { height: 20px; vertical-stretch: 0; text: "40 domande per capire quali regole si applicano, cosa manca e cosa fare."; wrap: word-wrap; }
                     if root.assessment-result == "": HorizontalLayout {
                         height: 20px;
                         vertical-stretch: 0;
@@ -412,11 +412,11 @@ export component MainWindow inherits Window {
                             padding: 20px;
                             spacing: 12px;
                             Text { text: "Prima di iniziare"; color: #6ea8ff; font-size: 20px; font-weight: 700; }
-                            Text { text: "Prima inserisci i dati richiesti e scegli il tuo ruolo. Poi rispondi a 36 domande divise in 7 sezioni per capire se l'AI Act si applica, quali rischi esistono e quali controlli documentare."; color: #e6efff; wrap: word-wrap; }
+                            Text { text: "Prima inserisci i dati richiesti e scegli il tuo ruolo. Poi rispondi a 40 domande divise in 7 sezioni per capire se l'AI Act si applica, quali rischi esistono e quali controlli documentare."; color: #e6efff; wrap: word-wrap; }
                             Text { text: "Rispondi SÌ quando la frase descrive davvero il progetto e NO quando non lo descrive o il controllo non è presente. Non cercare la risposta ‘giusta’: Guardiano EU valuta ogni risposta secondo la regola indicata."; color: #c4d3ea; wrap: word-wrap; }
                             Text { text: "Alla fine riceverai un risultato SÌ oppure NO, il motivo e cosa fare. Nella pagina del report potrai creare il fascicolo delle prove con report, checklist e cartella per i documenti. Tutto resta su questo computer."; color: #c4d3ea; wrap: word-wrap; }
                             Rectangle { vertical-stretch: 1; background: transparent; }
-                            Button { text: "Inizia le 36 domande"; clicked => { root.start-assessment(); } }
+                            Button { text: "Inizia le 40 domande"; clicked => { root.start-assessment(); } }
                         }
                     }
 
@@ -446,7 +446,7 @@ export component MainWindow inherits Window {
                     }
 
                     if root.assessment-result == "" && root.question-number == root.question-total: Text {
-                        text: root.question-answered ? "Hai completato le 36 domande. Per terminare il controllo, calcolare il risultato e salvarlo, premi il pulsante qui sotto." : "Ultima domanda: scegli SÌ oppure NO per poter terminare il controllo.";
+                        text: root.question-answered ? "Hai completato le 40 domande. Per terminare il controllo, calcolare il risultato e salvarlo, premi il pulsante qui sotto." : "Ultima domanda: scegli SÌ oppure NO per poter terminare il controllo.";
                         color: root.question-answered ? #6ea8ff : #ffcc00;
                         font-size: 13px;
                         font-weight: 700;
@@ -648,16 +648,16 @@ export component MainWindow inherits Window {
                         VerticalLayout {
                             padding: 15px;
                             spacing: 6px;
-                            Text { text: "MODULO AI ACT · ATTIVO · VERSIONE 0.1.0"; color: #6ea8ff; font-weight: 700; }
-                            Text { text: "Regolamento (UE) 2024/1689"; color: #f4f7ff; font-size: 18px; }
-                            Text { text: "Regole usate per valutare rischi, controlli, informazioni alle persone e singole operazioni. Fonti verificate il 20/07/2026."; color: #afc0db; wrap: word-wrap; }
+                            Text { text: "MODULO AI ACT · ATTIVO · VERSIONE 1.00.02"; color: #6ea8ff; font-weight: 700; }
+                            Text { text: "Regolamento (UE) 2024/1689, modificato dal Regolamento (UE) 2026/1744"; color: #f4f7ff; font-size: 18px; }
+                            Text { text: "Regole usate per valutare rischi, controlli, informazioni alle persone e singole operazioni. Fonti verificate il 26/07/2026."; color: #afc0db; wrap: word-wrap; }
                         }
                     }
                     Text { text: root.deadline-status; color: root.deadline-reached ? #ff7884 : #ffcc00; font-size: 15px; font-weight: 700; }
                     Text { text: "Scadenze principali"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
                     Box {
-                        height: 160px;
-                        Text { x: 14px; y: 12px; width: parent.width - 28px; text: "02/02/2025 — pratiche vietate e formazione sull'intelligenza artificiale\n\n02/08/2025 — gestione e obblighi GPAI\n\n02/08/2026 — applicazione generale prevista dal testo originario\n\nOmnibus AI adottato il 29/06/2026: nuove scadenze alto rischio 02/12/2027 e 02/08/2028; entrata in vigore dopo pubblicazione GUUE."; color: #c4d3ea; font-size: 13px; }
+                        height: 220px;
+                        Text { x: 14px; y: 12px; width: parent.width - 28px; text: "02/02/2025 — pratiche vietate originarie e misure per la conoscenza dell'intelligenza artificiale\n\n02/08/2025 — gestione e obblighi GPAI\n\n02/08/2026 — applicazione generale e articolo 50\n\n02/12/2026 — nuovo divieto sui contenuti intimi non consensuali e termine della transizione per determinate marcature\n\n02/12/2027 — obblighi alto rischio dell'Allegato III\n\n02/08/2028 — obblighi alto rischio per prodotti regolamentati"; color: #c4d3ea; font-size: 13px; }
                     }
                     Text { text: "Fonti ufficiali"; color: #f4f7ff; font-size: 18px; font-weight: 700; }
                     Box {
@@ -677,7 +677,7 @@ export component MainWindow inherits Window {
                             spacing: 8px;
                             SourceLink { text: "Apri il testo ufficiale del Regolamento AI Act"; clicked => { root.open-ai-act(); } }
                             SourceLink { text: "Apri regole e calendario della Commissione europea"; clicked => { root.open-ai-act-calendar(); } }
-                            SourceLink { text: "Apri l'aggiornamento del Consiglio dell'Unione europea"; clicked => { root.open-ai-act-omnibus(); } }
+                            SourceLink { text: "Apri il Regolamento (UE) 2026/1744"; clicked => { root.open-ai-act-omnibus(); } }
                             SourceLink { text: "Apri le linee guida sull'articolo 50"; clicked => { root.open-ai-act-transparency(); } }
                             SourceLink { text: "Apri il Compliance Checker ufficiale"; clicked => { root.open-ai-act-checker(); } }
                             SourceLink { text: "Apri le Risorse ufficiali AI Act"; clicked => { root.open-ai-act-resources(); } }
@@ -696,7 +696,7 @@ export component MainWindow inherits Window {
                     Label { height: 32px; vertical-stretch: 0; color: #c4d3ea; font-size: 15px; text: "Guardiano EU serve a capire quali regole dell'AI Act si applicano e cosa fare dopo il controllo."; wrap: word-wrap; }
 
                     Text { height: 26px; vertical-stretch: 0; text: "1. Esegui il Controllo guidato"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
-                    Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Scegli l'uso del sistema e il tuo ruolo. Rispondi alle 36 domande. Alla fine premi Termina, calcola e salva il report."; wrap: word-wrap; }
+                    Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "Scegli l'uso del sistema e il tuo ruolo. Rispondi alle 40 domande. Alla fine premi Termina, calcola e salva il report."; wrap: word-wrap; }
 
                     Text { height: 26px; vertical-stretch: 0; text: "2. Leggi il risultato"; color: #6ea8ff; font-size: 19px; font-weight: 700; }
                     Label { height: 34px; vertical-stretch: 0; color: #c4d3ea; font-size: 14px; text: "SÌ: dalle risposte non risultano blocchi. NO: devi completare le azioni indicate. DA VERIFICARE: mancano informazioni per concludere."; wrap: word-wrap; }

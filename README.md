@@ -2,13 +2,15 @@
 
 Applicazione desktop locale per controllare e documentare i requisiti dell'AI Act.
 
+Versione corrente: **1.00.02** — aggiornata al Regolamento (UE) 2026/1744.
+
 Progetto open source ideato e mantenuto da **Maurizio Cirio / MCProjectLab**.
 
 Pagina ufficiale: https://www.mcprojectlab.com/guardiano-eu.html
 
 ## Cosa fa
 
-- guida l'utente attraverso 36 domande collegate agli articoli dell'AI Act;
+- guida l'utente attraverso 40 domande collegate agli articoli dell'AI Act;
 - mostra un risultato chiaro, il motivo e le azioni da completare;
 - controlla singole operazioni e registra gli esiti;
 - esporta report in formato testo, Word e PDF;

@@ -9,6 +9,10 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
+const DISPLAY_VERSION: &str = "1.00.02";
+const REGULATION_VERSION: &str =
+    "Regolamento (UE) 2024/1689, modificato dal Regolamento (UE) 2026/1744";
+
 struct Runtime {
     root: PathBuf,
     state: AppState,
@@ -108,7 +112,11 @@ fn bind_external_links(window: &MainWindow) {
         "calendar",
         "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
     );
-    bind_external_link(window, "omnibus", "https://www.consilium.europa.eu/en/press/press-releases/2026/06/29/artificial-intelligence-council-gives-final-green-light-to-simplify-and-streamline-rules/");
+    bind_external_link(
+        window,
+        "omnibus",
+        "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+    );
     bind_external_link(window, "transparency", "https://digital-strategy.ec.europa.eu/en/policies/guidelines-transparency-ai-generated-content");
     bind_external_link(
         window,
@@ -363,8 +371,8 @@ fn bind_assessment(window: &MainWindow, runtime: &Rc<RefCell<Runtime>>) {
             participants: String::new(),
             approver: String::new(),
             created_at: timestamp,
-            app_version: env!("CARGO_PKG_VERSION").into(),
-            regulation_version: "Regolamento (UE) 2024/1689 · fonti verificate 20/07/2026".into(),
+            app_version: DISPLAY_VERSION.into(),
+            regulation_version: format!("{REGULATION_VERSION} · fonti verificate 26/07/2026"),
             classification: outcome.classification.clone(),
             operational_yes: outcome.operational_yes,
             evidence_coverage: outcome.coverage,
@@ -717,23 +725,31 @@ fn build_evidence_checklist(assessment: &Assessment) -> String {
     } else {
         "MANCANTE"
     };
+    let public_interest_exception = modules::ai_act::public_interest_exception(&assessment.answers);
     let mut article_50 = Vec::new();
-    if yes("chatbot") {
+    if assessment.role == "Fornitore" && yes("chatbot") {
         article_50.push(format!("[ ] {disclosure_status} — Prova dell'avviso chiaro al primo contatto con il sistema di intelligenza artificiale."));
         article_50.push(format!("[ ] {disclosure_status} — Nei contesti a rischio, prova dei richiami periodici o legati al contesto."));
         article_50.push("[ ] DA VERIFICARE — Se opera un agente, prova che dichiari la propria natura artificiale e per conto di chi agisce.".to_string());
     }
-    if yes("generated_content") {
+    if assessment.role == "Fornitore" && yes("generated_content") {
         article_50.push(format!("[ ] {disclosure_status} — Prova della marcatura leggibile dalle macchine dei contenuti generati o modificati."));
     }
-    if yes("emotion_biometric_notice") {
+    if assessment.role == "Utilizzatore" && yes("emotion_biometric_notice") {
         article_50.push(format!("[ ] {disclosure_status} — Prova dell'informazione alle persone esposte a riconoscimento delle emozioni o categorizzazione biometrica."));
     }
-    if yes("deepfake") {
+    if assessment.role == "Utilizzatore" && yes("deepfake") {
         article_50.push(format!("[ ] {disclosure_status} — Prova dell'etichetta visibile o udibile del deepfake al primo contatto con il contenuto."));
     }
-    if yes("public_interest_text") {
-        article_50.push(format!("[ ] {disclosure_status} — Prova dell'etichetta del testo di interesse pubblico oppure della revisione umana sostanziale e della responsabilità editoriale."));
+    if assessment.role == "Utilizzatore" && yes("public_interest_text") {
+        if public_interest_exception {
+            article_50.push("[ ] DA CONSERVARE — Prova della revisione umana sostanziale o del controllo editoriale effettivo sul testo di interesse pubblico.".to_string());
+            article_50.push("[ ] DA CONSERVARE — Prova della responsabilità editoriale finale della pubblicazione.".to_string());
+        } else {
+            article_50.push(format!(
+                "[ ] {disclosure_status} — Prova dell'etichetta del testo di interesse pubblico."
+            ));
+        }
     }
     if !article_50.is_empty() {
         lines.push(String::new());
@@ -1091,14 +1107,9 @@ fn build_full_assessment_report(
     ]
     .iter()
     .any(|id| yes(id));
-    let transparency = [
-        "chatbot",
-        "generated_content",
-        "deepfake",
-        "public_interest_text",
-    ]
-    .iter()
-    .any(|id| yes(id));
+
+    let disclosure_required = modules::ai_act::disclosure_required(answers, role);
+    let public_interest_exception = modules::ai_act::public_interest_exception(answers);
     let in_scope = yes("is_ai") && yes("eu_market");
 
     let applicable_controls = modules::ai_act::QUESTIONS
@@ -1107,7 +1118,7 @@ fn build_full_assessment_report(
             in_scope
                 && question.control
                 && (!question.high_only || high_risk)
-                && (!question.transparency_only || transparency)
+                && (!question.transparency_only || disclosure_required)
         })
         .collect::<Vec<_>>();
 
@@ -1237,8 +1248,11 @@ fn build_full_assessment_report(
     if in_scope && yes("gpai_provider") {
         actions.push("Eseguire la verifica dedicata GPAI [artt. 53-55] | PRIORITÀ: ALTA | SCADENZA: prima dell'immissione sul mercato".into());
     }
-    if in_scope && transparency {
+    if in_scope && disclosure_required {
         actions.push("Applicare e documentare le informazioni, etichette o marcature richieste dall'articolo 50. Valutare separatamente l'adesione volontaria al Code of Practice | PRIORITÀ: ALTA | SCADENZA: prima dell'uso o della pubblicazione".into());
+    }
+    if in_scope && public_interest_exception {
+        actions.push("Conservare la prova della revisione umana sostanziale o del controllo editoriale effettivo e della responsabilità editoriale finale [art. 50(4)] | PRIORITÀ: ALTA | SCADENZA: prima della pubblicazione".into());
     }
     if actions.is_empty() {
         actions.push("Conservare documenti e prove e ripetere il controllo a ogni modifica | PRIORITÀ: ORDINARIA | SCADENZA: controllo periodico".into());
@@ -1251,7 +1265,7 @@ fn build_full_assessment_report(
         .join("\n");
 
     let deadline_note = if in_scope {
-        modules::ai_act::compliance_alert(answers, timestamp).unwrap_or_else(|| {
+        modules::ai_act::compliance_alert(answers, role, timestamp).unwrap_or_else(|| {
             "Nessun termine già applicabile risulta violato dalle risposte.".to_string()
         })
     } else {
@@ -1274,7 +1288,7 @@ Uso previsto del sistema: {project_name}\n\
 Ruolo rispetto al sistema: {role}\n\
 Data del controllo: {}\n\
 Versione Guardiano EU: {}\n\
-Normativa: Regolamento (UE) 2024/1689\n\n\
+Normativa: {regulation_version}\n\n\
 2. RISULTATO\n\
 RISULTATO: {}\n\
 Tipo di situazione: {}\n\
@@ -1291,20 +1305,20 @@ Ruolo indicato: {role}\n\n\
 9. CONCLUSIONE\n{}\n\n\
 10. DATI DEL REPORT E FONTI\n\
 Applicazione: Guardiano EU {}\n\
-Regola di riferimento: Regolamento (UE) 2024/1689\n\
-Fonti verificate: 20/07/2026\n\
+Regola di riferimento: {regulation_version}\n\
+Fonti verificate: 26/07/2026\n\
 Testo ufficiale: https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=OJ:L_202401689\n\
 Calendario ufficiale della Commissione europea: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai\n\
 Linee guida della Commissione europea sull'articolo 50: https://digital-strategy.ec.europa.eu/en/policies/guidelines-transparency-ai-generated-content\n\
 Compliance Checker ufficiale: https://ai-act-service-desk.ec.europa.eu/it/controllo-di-conformita-della-legge-ue-sullia\n\
 Risorse ufficiali AI Act: https://ai-act-service-desk.ec.europa.eu/en/resources\n\
 Code of Practice e adesione volontaria: https://digital-strategy.ec.europa.eu/en/faqs/signing-code-practice-transparency-ai-generated-content\n\
-Omnibus AI del Consiglio dell'Unione europea: https://www.consilium.europa.eu/en/press/press-releases/2026/06/29/artificial-intelligence-council-gives-final-green-light-to-simplify-and-streamline-rules/\n\
+Digital Omnibus sull'IA — Regolamento (UE) 2026/1744: https://eur-lex.europa.eu/eli/reg/2026/1744/oj\n\
 Metodo: il risultato è calcolato dalle risposte con regole fisse; nessun dato viene inviato fuori dal computer.\n\
 Nota: il report documenta il controllo, ma non rende automaticamente il sistema conforme. Devi completare e conservare anche le azioni e le prove indicate. Non è una certificazione, un parere legale o una decisione di un'autorità.\n\n\
 MCProjectLab",
         format_utc_timestamp(timestamp),
-        env!("CARGO_PKG_VERSION"),
+        DISPLAY_VERSION,
         if outcome.operational_yes { "SÌ" } else { "NO" },
         plain_classification(&outcome.classification),
         outcome.coverage,
@@ -1317,7 +1331,8 @@ MCProjectLab",
         evidence,
         action_plan,
         conclusion,
-        env!("CARGO_PKG_VERSION"),
+        DISPLAY_VERSION,
+        regulation_version = REGULATION_VERSION,
         question_count = modules::ai_act::QUESTIONS.len(),
     )
 }
@@ -1348,10 +1363,30 @@ fn first_answer_inconsistency(answers: &HashMap<String, bool>) -> Option<(usize,
             "hai indicato la presenza di deepfake, ma hai risposto NO alla generazione o modifica di contenuti.".into(),
         ));
     }
+    if yes("non_consensual_intimate_content") && !yes("generated_content") {
+        return Some((
+            question_index("generated_content"),
+            "hai indicato contenuti intimi non consensuali o materiale di abuso sessuale su minori, ma hai risposto NO alla generazione o modifica di contenuti.".into(),
+        ));
+    }
+    if yes("preexisting_generated_system") && !yes("generated_content") {
+        return Some((
+            question_index("generated_content"),
+            "hai indicato un sistema generativo già esistente prima del 2 agosto 2026, ma hai risposto NO alla generazione o modifica di contenuti.".into(),
+        ));
+    }
     if yes("public_interest_text") && !yes("generated_content") {
         return Some((
             question_index("generated_content"),
             "hai indicato testi generati su temi di interesse pubblico, ma hai risposto NO alla generazione o modifica di contenuti.".into(),
+        ));
+    }
+    if (yes("public_interest_review") || yes("editorial_responsibility"))
+        && !yes("public_interest_text")
+    {
+        return Some((
+            question_index("public_interest_text"),
+            "hai indicato revisione o responsabilità editoriale per un testo di interesse pubblico, ma hai risposto NO alla presenza di quel testo.".into(),
         ));
     }
     if yes("profiles_people")
@@ -1620,7 +1655,7 @@ mod tests {
         for section in [
             "1. DATI DEL CONTROLLO",
             "4. REGOLE E CONTROLLI DA RISPETTARE",
-            "5. RISPOSTE ALLE 36 DOMANDE",
+            "5. RISPOSTE ALLE 40 DOMANDE",
             "7. DOCUMENTI E PROVE DA CONSERVARE",
             "8. COSA FARE",
             "10. DATI DEL REPORT E FONTI",
@@ -1691,6 +1726,7 @@ mod tests {
         let mut assessment = Assessment {
             assessment_id: "GEU-TEST-50".into(),
             project_name: "Assistente virtuale".into(),
+            role: "Fornitore".into(),
             report: "7. DOCUMENTI E PROVE DA CONSERVARE\nArt. 50 | MANCANTE — preparare e approvare | Informazione alle persone\nArt. 4 | PRESENTE SECONDO LE RISPOSTE — conservare il documento o la prova | Formazione\n\n8. COSA FARE\n1. Completare".into(),
             ..Assessment::default()
         };
@@ -1709,6 +1745,28 @@ mod tests {
         assert!(checklist.contains("marcatura leggibile dalle macchine"));
     }
 
+    #[test]
+    fn public_interest_exception_lists_both_required_proofs() {
+        let mut assessment = Assessment {
+            assessment_id: "GEU-TEST-PUBLIC".into(),
+            project_name: "Testo di interesse pubblico".into(),
+            role: "Utilizzatore".into(),
+            report: "7. DOCUMENTI E PROVE DA CONSERVARE\nArt. 4 | PRESENTE SECONDO LE RISPOSTE — conservare il documento o la prova | Conoscenza\n\n8. COSA FARE\n1. Conservare".into(),
+            ..Assessment::default()
+        };
+        for id in [
+            "public_interest_text",
+            "public_interest_review",
+            "editorial_responsibility",
+        ] {
+            assessment.answers.insert(id.into(), true);
+        }
+
+        let checklist = build_evidence_checklist(&assessment);
+        assert!(checklist.contains("revisione umana sostanziale"));
+        assert!(checklist.contains("responsabilità editoriale finale"));
+        assert!(!checklist.contains("Prova dell'etichetta del testo"));
+    }
     #[test]
     fn navigation_buttons_open_expected_pages() {
         let ui = include_str!("../ui/app.slint");
