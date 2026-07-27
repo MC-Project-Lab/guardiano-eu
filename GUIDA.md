@@ -6,7 +6,7 @@ Il Compliance Checker ufficiale aiuta a comprendere quali regole possono applica
 
 ## Percorso consigliato
 
-1. Controlla il sistema con le 36 domande.
+1. Controlla il sistema con le 40 domande.
 2. Leggi il risultato, correggi ciò che manca e salva il report.
 3. Controlla una singola operazione quando devi decidere se procedere.
 4. Il Controllo automatico è facoltativo. Serve a controllare operazioni inviate da un altro programma, per esempio un chatbot o un gestionale.
@@ -16,9 +16,9 @@ Il Compliance Checker ufficiale aiuta a comprendere quali regole possono applica
 
 1. Dalla Home premi **Avvia controllo guidato**.
 2. Scegli l'uso previsto del sistema e il tuo ruolo.
-3. Premi **Inizia le 36 domande**.
+3. Premi **Inizia le 40 domande**.
 4. Rispondi SÌ quando la frase è vera. Rispondi NO quando non è vera o il controllo richiesto non è presente.
-5. Alla domanda 36 premi **Termina, calcola e salva il report**.
+5. Alla domanda 40 premi **Termina, calcola e salva il report**.
 
 I campi obbligatori sono indicati con `*`. Il controllo non parte finché non sono compilati.
 
@@ -56,7 +56,7 @@ Dopo aver completato il controllo, premi **Crea fascicolo delle prove**. Guardia
 
 Premi **Apri fascicolo** e copia nella cartella i documenti effettivi. Guardiano EU non carica i documenti in rete e non li modifica.
 
-Quando si applica l'articolo 50, la checklist indica anche le prove relative all'avviso al primo contatto, agli eventuali richiami nei contesti più rischiosi, agli agenti, alle marcature dei contenuti e al controllo editoriale.
+Quando si applica l'articolo 50, la checklist indica anche le prove relative all'avviso al primo contatto, agli eventuali richiami nei contesti più rischiosi, agli agenti, alle marcature dei contenuti e al controllo editoriale. Per i testi di interesse pubblico, l'eccezione all'etichettatura richiede una revisione umana sostanziale o un controllo editoriale effettivo insieme alla responsabilità editoriale finale.
 
 ## 4. Controlla un'operazione
 
@@ -128,7 +128,7 @@ Il Registro conserva sul computer:
 
 La pagina Normativa mostra le scadenze e apre le fonti ufficiali nel browser, compresi il Compliance Checker e le Risorse dell'AI Act Service Desk. I link non inviano i dati del controllo.
 
-Quando si applica l'articolo 50, gli obblighi di informazione, marcatura o etichettatura devono essere rispettati e documentati. L'adesione al Code of Practice è volontaria: Guardiano EU la indica come possibilità, senza usarla per decidere il risultato SÌ o NO.
+Guardiano EU usa il Regolamento (UE) 2024/1689 come modificato dal Regolamento (UE) 2026/1744. Le regole comprendono il nuovo divieto applicabile dal 2 dicembre 2026, le scadenze del 2 dicembre 2027 e del 2 agosto 2028 per i sistemi ad alto rischio e la transizione limitata prevista per determinate marcature dei sistemi generativi già esistenti. Quando si applica l'articolo 50, gli obblighi di informazione, marcatura o etichettatura devono essere rispettati e documentati. L'adesione al Code of Practice è volontaria: Guardiano EU la indica come possibilità, senza usarla per decidere il risultato SÌ o NO.
 
 ## Feedback
 
@@ -149,7 +149,7 @@ La pagina Versione Aziende presenta soluzioni professionali personalizzate dispo
 
 Il setup permette di scegliere la cartella di installazione e se creare il collegamento sul Desktop. Il collegamento nel menu Start viene sempre creato.
 
-La versione 0.1.0 non è firmata digitalmente; Windows può mostrare un avviso SmartScreen.
+La versione 1.00.02 non è firmata digitalmente; Windows può mostrare un avviso SmartScreen.
 
 La disinstallazione elimina il programma, i collegamenti, le impostazioni, il Registro locale, la cartella `inbox` e i report in `Documenti\Guardiano EU`. Prima della conferma viene indicato che la cancellazione è definitiva.
 

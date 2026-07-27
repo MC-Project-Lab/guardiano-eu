@@ -2,7 +2,7 @@ Unicode True
 !include "MUI2.nsh"
 
 Name "Guardiano EU"
-OutFile "..\dist-native\Guardiano EU_0.1.0_x64-setup.exe"
+OutFile "..\dist-native\Guardiano EU_1.00.02_x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Guardiano EU"
 InstallDirRegKey HKCU "Software\MCProjectLab\Guardiano EU" "InstallDir"
 RequestExecutionLevel user
@@ -37,7 +37,7 @@ Section "Guardiano EU" SEC_MAIN
 
   WriteRegStr HKCU "Software\MCProjectLab\Guardiano EU" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Guardiano EU" "DisplayName" "Guardiano EU"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Guardiano EU" "DisplayVersion" "0.1.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Guardiano EU" "DisplayVersion" "1.00.02"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Guardiano EU" "Publisher" "MCProjectLab"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Guardiano EU" "UninstallString" '"$INSTDIR\Disinstalla Guardiano EU.exe"'
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Guardiano EU" "NoModify" 1

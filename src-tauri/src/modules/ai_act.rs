@@ -51,7 +51,7 @@ const fn control(
 pub const QUESTIONS: &[QuestionDef] = &[
     question("eu_market", "A. Applicabilità", "Il sistema è offerto o usato nell'UE oppure produce effetti su persone nell'UE?", "Art. 2"),
     question("is_ai", "A. Applicabilità", "Il prodotto usa un sistema di intelligenza artificiale?", "Art. 3"),
-    control("control_literacy", "B. Obbligo base", "Chi usa il sistema ha ricevuto una formazione adeguata sull'intelligenza artificiale?", "Art. 4", false, false),
+    control("control_literacy", "B. Obbligo base", "Sono state adottate misure adeguate per sviluppare una conoscenza sufficiente dell'intelligenza artificiale tra chi usa o gestisce il sistema?", "Art. 4, modificato dal Reg. (UE) 2026/1744", false, false),
     question("harmful_manipulation", "C. Pratiche vietate", "Usa tecniche manipolative o ingannevoli capaci di causare un danno significativo?", "Art. 5"),
     question("exploit_vulnerability", "C. Pratiche vietate", "Sfrutta vulnerabilità legate a età, disabilità o condizione economica causando un danno?", "Art. 5"),
     question("social_scoring", "C. Pratiche vietate", "Attribuisce un punteggio sociale con conseguenze non pertinenti o sproporzionate?", "Art. 5"),
@@ -60,6 +60,7 @@ pub const QUESTIONS: &[QuestionDef] = &[
     question("emotion_work_school", "C. Pratiche vietate", "Riconosce emozioni sul lavoro o a scuola fuori dalle eccezioni previste?", "Art. 5"),
     question("protected_biometric", "C. Pratiche vietate", "Deduce categorie protette attraverso dati biometrici?", "Art. 5"),
     question("realtime_biometric", "C. Pratiche vietate", "Usa identificazione biometrica remota in tempo reale in spazi pubblici per finalità di polizia?", "Art. 5"),
+    question("non_consensual_intimate_content", "C. Pratiche vietate", "Genera o modifica contenuti intimi non consensuali o materiale di abuso sessuale su minori?", "Art. 5, modificato dal Reg. (UE) 2026/1744"),
     question("regulated_product", "D. Alto rischio", "È un prodotto o componente di sicurezza UE soggetto a valutazione di terzi?", "Art. 6(1), Allegato I"),
     question("high_biometric", "D. Alto rischio", "È usato per biometria o categorizzazione biometrica nei casi dell'Allegato III?", "Art. 6, Allegato III"),
     question("high_infrastructure", "D. Alto rischio", "Gestisce infrastrutture critiche con possibili rischi per salute o sicurezza?", "Art. 6, Allegato III"),
@@ -80,12 +81,26 @@ pub const QUESTIONS: &[QuestionDef] = &[
     control("control_incident", "E. Controlli", "Esiste una procedura per rischi, malfunzionamenti e incidenti?", "Artt. 20, 26, 73", true, false),
     question("chatbot", "F. Trasparenza", "Il sistema conversa direttamente con persone, come un assistente virtuale o un avatar?", "Art. 50(1)"),
     question("generated_content", "F. Trasparenza", "Genera o modifica audio, immagini, video o testo destinati a persone?", "Art. 50(2)"),
+    question("preexisting_generated_system", "F. Trasparenza", "Il sistema che genera o modifica contenuti è stato immesso sul mercato o messo in servizio prima del 2 agosto 2026?", "Art. 111(4), modificato dal Reg. (UE) 2026/1744"),
     question("emotion_biometric_notice", "F. Trasparenza", "Usa riconoscimento delle emozioni o categorizzazione biometrica su persone?", "Art. 50(3)"),
     question("deepfake", "F. Trasparenza", "Genera o modifica immagini, audio o video che possono sembrare autentici, come i deepfake?", "Art. 50(4)"),
-    question("public_interest_text", "F. Trasparenza", "Pubblica testi creati o modificati dall'intelligenza artificiale su temi di interesse pubblico senza revisione umana o responsabilità editoriale?", "Art. 50(4)"),
+    question("public_interest_text", "F. Trasparenza", "Pubblica testi creati o modificati dall'intelligenza artificiale per informare il pubblico su temi di interesse pubblico?", "Art. 50(4)"),
+    question("public_interest_review", "F. Trasparenza", "Il testo è stato sottoposto a revisione umana sostanziale oppure a un controllo editoriale effettivo?", "Art. 50(4)"),
+    question("editorial_responsibility", "F. Trasparenza", "Una persona o un'organizzazione assume la responsabilità editoriale finale della pubblicazione?", "Art. 50(4)"),
     control("control_disclosure", "F. Trasparenza", "Sono presenti le informazioni, le etichette o le marcature richieste per questo utilizzo?", "Art. 50(1)-(5)", false, true),
     question("gpai_provider", "G. Modelli GPAI", "L'organizzazione sviluppa o immette sul mercato un modello GPAI?", "Capo V"),
 ];
+const ORIGINAL_PROHIBITED: &[&str] = &[
+    "harmful_manipulation",
+    "exploit_vulnerability",
+    "social_scoring",
+    "crime_prediction",
+    "face_scraping",
+    "emotion_work_school",
+    "protected_biometric",
+    "realtime_biometric",
+];
+
 const PROHIBITED: &[&str] = &[
     "harmful_manipulation",
     "exploit_vulnerability",
@@ -95,6 +110,7 @@ const PROHIBITED: &[&str] = &[
     "emotion_work_school",
     "protected_biometric",
     "realtime_biometric",
+    "non_consensual_intimate_content",
 ];
 
 const HIGH_RISK: &[&str] = &[
@@ -121,6 +137,7 @@ const TRANSPARENCY: &[&str] = &[
 const PROHIBITIONS_AND_LITERACY_TS: u64 = 1_738_454_400;
 const GPAI_APPLICATION_TS: u64 = 1_754_092_800;
 const GENERAL_APPLICATION_TS: u64 = 1_785_628_800;
+const NEW_PROHIBITION_AND_MARKING_TRANSITION_TS: u64 = 1_796_169_600;
 const ANNEX_III_HIGH_RISK_TS: u64 = 1_827_705_600;
 const REGULATED_PRODUCT_HIGH_RISK_TS: u64 = 1_848_787_200;
 const DAY_SECONDS: u64 = 86_400;
@@ -149,7 +166,7 @@ pub fn help_for(id: &str) -> &'static str {
     match id {
         "eu_market" => "Rispondi SÌ se il sistema è venduto, usato o produce effetti su persone che si trovano nell'Unione europea.",
         "is_ai" => "Un sistema di intelligenza artificiale riceve dati e produce contenuti, previsioni, consigli o decisioni con un certo grado di autonomia.",
-        "control_literacy" => "Significa che chi sviluppa o usa il sistema ha ricevuto formazione adeguata su capacità, limiti e rischi dell'intelligenza artificiale.",
+        "control_literacy" => "Le misure devono essere adatte alle conoscenze delle persone, al contesto d'uso e ai possibili effetti del sistema. Possono comprendere formazione, istruzioni e aggiornamenti.",
         "harmful_manipulation" => "Riguarda tecniche che alterano il comportamento di una persona in modo ingannevole e possono provocare un danno significativo.",
         "exploit_vulnerability" => "Riguarda lo sfruttamento di fragilità dovute, per esempio, a età, disabilità o condizione economica.",
         "social_scoring" => "È una valutazione complessiva della persona usata per attribuire trattamenti sfavorevoli non pertinenti o sproporzionati.",
@@ -158,6 +175,7 @@ pub fn help_for(id: &str) -> &'static str {
         "emotion_work_school" => "È il riconoscimento automatico delle emozioni di lavoratori o studenti, salvo specifiche eccezioni.",
         "protected_biometric" => "È l'uso di caratteristiche biometriche per dedurre dati sensibili, come origine etnica, opinioni o orientamento.",
         "realtime_biometric" => "È l'identificazione a distanza e in tempo reale di persone presenti in spazi accessibili al pubblico.",
+        "non_consensual_intimate_content" => "Il divieto riguarda sistemi progettati per creare o modificare materiale intimo senza il consenso della persona rappresentata oppure materiale di abuso sessuale su minori. Si applica dal 2 dicembre 2026.",
         "regulated_product" => "Esempi: dispositivo medico, macchina o altro prodotto regolato in cui l'intelligenza artificiale è un componente di sicurezza e serve una valutazione esterna.",
         "high_biometric" => "Riguarda sistemi biometrici usati per identificare o categorizzare persone nei casi indicati dall'Allegato III.",
         "high_infrastructure" => "Esempi: energia, acqua, traffico o altre infrastrutture essenziali in cui un errore può mettere a rischio salute o sicurezza.",
@@ -178,9 +196,12 @@ pub fn help_for(id: &str) -> &'static str {
         "control_incident" => "Deve essere definito chi interviene, cosa registra e come si reagisce a errori, rischi o incidenti.",
         "chatbot" => "Rispondi SÌ quando il sistema svolge uno scambio diretto e reciproco con una persona. Non comprende i sistemi che lavorano soltanto in background o tra macchine.",
         "generated_content" => "Riguarda audio, immagini, video o testo creati o modificati dall'intelligenza artificiale ed esposti a persone. Il normale editing, il codice sorgente e alcuni usi interni possono essere esclusi.",
+        "preexisting_generated_system" => "Rispondi SÌ soltanto se il sistema generativo era già stato immesso sul mercato o messo in servizio prima del 2 agosto 2026. La transizione riguarda soltanto gli obblighi di marcatura dell'articolo 50(2) e termina il 2 dicembre 2026.",
         "emotion_biometric_notice" => "Rispondi SÌ se persone sono esposte a sistemi che riconoscono emozioni o le inseriscono in categorie usando dati biometrici, anche dopo la raccolta dei dati.",
         "deepfake" => "È un'immagine, un audio o un video creato o modificato dall'intelligenza artificiale che assomiglia a persone, oggetti, luoghi, entità o eventi esistenti e può sembrare autentico.",
-        "public_interest_text" => "Riguarda testi pubblicati per informare il pubblico su temi di interesse generale. Una revisione sostanziale e una responsabilità editoriale possono escludere l'obbligo di etichettatura.",
+        "public_interest_text" => "Riguarda testi pubblicati per informare il pubblico su temi di interesse generale, come notizie, report o analisi.",
+        "public_interest_review" => "La revisione deve riguardare il significato complessivo del testo. Non basta una semplice correzione ortografica, grammaticale o formale.",
+        "editorial_responsibility" => "Una persona o un'organizzazione deve avere il potere e la responsabilità finale di approvare, modificare o respingere la pubblicazione.",
         "control_disclosure" => "Per i fornitori può servire informare sull'interazione e applicare marcature leggibili dalle macchine. Per chi usa il sistema professionalmente può servire informare le persone o etichettare deepfake e determinati testi di interesse pubblico.",
         "gpai_provider" => "GPAI significa General-Purpose AI: un modello capace di svolgere molti compiti diversi e integrabile in numerosi prodotti o sistemi.",
         _ => "Rispondi in base al funzionamento reale e ai documenti disponibili.",
@@ -194,28 +215,68 @@ pub fn assess(answers: &HashMap<String, bool>, role: &str) -> AssessmentOutcome 
     assess_at(answers, role, now)
 }
 
-pub fn compliance_alert(answers: &HashMap<String, bool>, now: u64) -> Option<String> {
+pub fn public_interest_exception(answers: &HashMap<String, bool>) -> bool {
+    let yes = |id: &str| answers.get(id).copied().unwrap_or(false);
+    yes("public_interest_text") && yes("public_interest_review") && yes("editorial_responsibility")
+}
+
+pub fn disclosure_required(answers: &HashMap<String, bool>, role: &str) -> bool {
+    let yes = |id: &str| answers.get(id).copied().unwrap_or(false);
+    match role {
+        "Fornitore" => yes("chatbot") || yes("generated_content"),
+        "Utilizzatore" => {
+            yes("emotion_biometric_notice")
+                || yes("deepfake")
+                || (yes("public_interest_text") && !public_interest_exception(answers))
+        }
+        _ => false,
+    }
+}
+
+pub fn compliance_alert(answers: &HashMap<String, bool>, role: &str, now: u64) -> Option<String> {
     let yes = |id: &str| answers.get(id).copied().unwrap_or(false);
     if !yes("is_ai") || !yes("eu_market") {
         return None;
     }
 
     let mut expired_terms = Vec::new();
-    if now >= PROHIBITIONS_AND_LITERACY_TS && PROHIBITED.iter().any(|id| yes(id)) {
+    if now >= PROHIBITIONS_AND_LITERACY_TS && ORIGINAL_PROHIBITED.iter().any(|id| yes(id)) {
         expired_terms.push("pratiche vietate, applicabili dal 02/02/2025");
     }
+    if now >= NEW_PROHIBITION_AND_MARKING_TRANSITION_TS && yes("non_consensual_intimate_content") {
+        expired_terms.push("divieto relativo a contenuti intimi non consensuali o materiale di abuso sessuale su minori, applicabile dal 02/12/2026");
+    }
     if now >= PROHIBITIONS_AND_LITERACY_TS && !yes("control_literacy") {
-        expired_terms.push("formazione obbligatoria, applicabile dal 02/02/2025");
+        expired_terms.push("misure per sviluppare una conoscenza sufficiente dell'intelligenza artificiale, applicabili dal 02/02/2025");
     }
     if now >= GPAI_APPLICATION_TS && yes("gpai_provider") {
         expired_terms.push("obblighi GPAI, applicabili dal 02/08/2025");
     }
 
-    let transparency = TRANSPARENCY.iter().any(|id| yes(id));
+    let deployer_disclosure = yes("emotion_biometric_notice")
+        || yes("deepfake")
+        || (yes("public_interest_text") && !public_interest_exception(answers));
+    let immediate_transparency = match role {
+        "Fornitore" => yes("chatbot"),
+        "Utilizzatore" => deployer_disclosure,
+        _ => false,
+    };
+    let generated_marking_immediate =
+        role == "Fornitore" && yes("generated_content") && !yes("preexisting_generated_system");
     if now >= GENERAL_APPLICATION_TS
-        && (!yes("control_inventory") || (transparency && !yes("control_disclosure")))
+        && (!yes("control_inventory")
+            || ((immediate_transparency || generated_marking_immediate)
+                && !yes("control_disclosure")))
     {
         expired_terms.push("obblighi generali o di informazione, applicabili dal 02/08/2026");
+    }
+    if now >= NEW_PROHIBITION_AND_MARKING_TRANSITION_TS
+        && role == "Fornitore"
+        && yes("generated_content")
+        && yes("preexisting_generated_system")
+        && !yes("control_disclosure")
+    {
+        expired_terms.push("obbligo di marcatura per il sistema generativo già esistente, applicabile dal 02/12/2026");
     }
 
     let high_controls_missing = [
@@ -254,7 +315,7 @@ pub fn compliance_alert(answers: &HashMap<String, bool>, now: u64) -> Option<Str
 
 pub fn assess_at(answers: &HashMap<String, bool>, role: &str, now: u64) -> AssessmentOutcome {
     let mut outcome = assess_core(answers, role);
-    if let Some(alert) = compliance_alert(answers, now) {
+    if let Some(alert) = compliance_alert(answers, role, now) {
         outcome.report.push_str("\n");
         outcome.report.push_str(&alert);
     }
@@ -289,6 +350,7 @@ COME ADEGUARSI ADESSO:
     let prohibited = PROHIBITED.iter().any(|id| yes(id));
     let high = HIGH_RISK.iter().any(|id| yes(id));
     let transparency = TRANSPARENCY.iter().any(|id| yes(id));
+    let disclosure_required = disclosure_required(answers, role);
     let gpai = yes("gpai_provider");
 
     let classification = if prohibited {
@@ -306,7 +368,9 @@ COME ADEGUARSI ADESSO:
     let required: Vec<&QuestionDef> = QUESTIONS
         .iter()
         .filter(|item| {
-            item.control && (!item.high_only || high) && (!item.transparency_only || transparency)
+            item.control
+                && (!item.high_only || high)
+                && (!item.transparency_only || disclosure_required)
         })
         .collect();
     let covered = required.iter().filter(|item| yes(item.id)).count();
@@ -343,8 +407,11 @@ COME ADEGUARSI ADESSO:
     if gpai {
         action_items.push("Verificare documentazione tecnica, politica sul diritto d'autore, sintesi dei contenuti di addestramento ed eventuali rischi sistemici [artt. 53-55]".to_string());
     }
-    if transparency {
+    if disclosure_required {
         action_items.push("Applicare e documentare le misure di trasparenza richieste dall'articolo 50. L'adesione al Code of Practice è volontaria e va valutata separatamente".to_string());
+    }
+    if public_interest_exception(answers) {
+        action_items.push("Conservare la prova della revisione umana sostanziale o del controllo editoriale effettivo e della responsabilità editoriale finale [art. 50(4)]".to_string());
     }
     for item in &missing {
         action_items.push(format!(
@@ -415,6 +482,22 @@ mod tests {
                 "is_ai",
                 "eu_market",
                 "harmful_manipulation",
+                "control_literacy",
+                "control_inventory",
+            ]),
+            "Fornitore",
+        );
+        assert!(!result.operational_yes);
+        assert_eq!(result.classification, "POTENZIALE PRATICA VIETATA");
+    }
+
+    #[test]
+    fn new_intimate_content_prohibition_is_no() {
+        let result = assess(
+            &selected(&[
+                "is_ai",
+                "eu_market",
+                "non_consensual_intimate_content",
                 "control_literacy",
                 "control_inventory",
             ]),
@@ -532,6 +615,68 @@ mod tests {
         assert!(result.report.contains("Art. 50(1)-(5)"));
     }
     #[test]
+    fn public_interest_exception_requires_review_and_editorial_responsibility() {
+        let complete_exception = selected(&[
+            "is_ai",
+            "eu_market",
+            "control_literacy",
+            "control_inventory",
+            "generated_content",
+            "public_interest_text",
+            "public_interest_review",
+            "editorial_responsibility",
+        ]);
+        let complete = assess(&complete_exception, "Utilizzatore");
+        assert!(complete.operational_yes);
+        assert!(public_interest_exception(&complete_exception));
+        assert!(complete.report.contains("Conservare la prova"));
+
+        let review_only = selected(&[
+            "is_ai",
+            "eu_market",
+            "control_literacy",
+            "control_inventory",
+            "generated_content",
+            "public_interest_text",
+            "public_interest_review",
+        ]);
+        assert!(!assess(&review_only, "Utilizzatore").operational_yes);
+        assert!(!public_interest_exception(&review_only));
+    }
+
+    #[test]
+    fn article_50_obligations_follow_the_selected_role() {
+        let answers = selected(&[
+            "is_ai",
+            "eu_market",
+            "control_literacy",
+            "control_inventory",
+            "generated_content",
+        ]);
+        assert!(!assess(&answers, "Fornitore").operational_yes);
+        assert!(assess(&answers, "Utilizzatore").operational_yes);
+    }
+
+    #[test]
+    fn completed_public_interest_exception_has_no_disclosure_alert() {
+        let answers = selected(&[
+            "is_ai",
+            "eu_market",
+            "control_literacy",
+            "control_inventory",
+            "generated_content",
+            "public_interest_text",
+            "public_interest_review",
+            "editorial_responsibility",
+        ]);
+        assert!(compliance_alert(
+            &answers,
+            "Utilizzatore",
+            GENERAL_APPLICATION_TS + DAY_SECONDS,
+        )
+        .is_none());
+    }
+    #[test]
     fn compliance_alert_waits_for_annex_three_before_2027() {
         let answers = selected(&[
             "is_ai",
@@ -540,7 +685,12 @@ mod tests {
             "control_literacy",
             "control_inventory",
         ]);
-        assert!(compliance_alert(&answers, GENERAL_APPLICATION_TS + DAY_SECONDS).is_none());
+        assert!(compliance_alert(
+            &answers,
+            "Utilizzatore",
+            GENERAL_APPLICATION_TS + DAY_SECONDS
+        )
+        .is_none());
     }
 
     #[test]
@@ -552,10 +702,57 @@ mod tests {
             "control_literacy",
             "control_inventory",
         ]);
-        let alert = compliance_alert(&answers, ANNEX_III_HIGH_RISK_TS + DAY_SECONDS)
-            .expect("expected annex III alert");
+        let alert = compliance_alert(
+            &answers,
+            "Utilizzatore",
+            ANNEX_III_HIGH_RISK_TS + DAY_SECONDS,
+        )
+        .expect("expected annex III alert");
         assert!(alert.contains("alto rischio"));
         assert!(alert.contains("02/12/2027"));
+    }
+
+    #[test]
+    fn preexisting_generative_system_uses_marking_transition() {
+        let answers = selected(&[
+            "is_ai",
+            "eu_market",
+            "generated_content",
+            "preexisting_generated_system",
+            "control_literacy",
+            "control_inventory",
+        ]);
+        assert!(
+            compliance_alert(&answers, "Fornitore", GENERAL_APPLICATION_TS + DAY_SECONDS).is_none()
+        );
+        let alert = compliance_alert(
+            &answers,
+            "Fornitore",
+            NEW_PROHIBITION_AND_MARKING_TRANSITION_TS + DAY_SECONDS,
+        )
+        .expect("expected marking alert after transition");
+        assert!(alert.contains("02/12/2026"));
+    }
+
+    #[test]
+    fn new_prohibition_alert_starts_on_december_2026() {
+        let answers = selected(&[
+            "is_ai",
+            "eu_market",
+            "non_consensual_intimate_content",
+            "control_literacy",
+            "control_inventory",
+        ]);
+        assert!(
+            compliance_alert(&answers, "Fornitore", GENERAL_APPLICATION_TS + DAY_SECONDS).is_none()
+        );
+        let alert = compliance_alert(
+            &answers,
+            "Fornitore",
+            NEW_PROHIBITION_AND_MARKING_TRANSITION_TS + DAY_SECONDS,
+        )
+        .expect("expected new prohibition alert");
+        assert!(alert.contains("02/12/2026"));
     }
 
     #[test]
@@ -567,8 +764,12 @@ mod tests {
             "control_literacy",
             "control_inventory",
         ]);
-        let alert = compliance_alert(&answers, REGULATED_PRODUCT_HIGH_RISK_TS + DAY_SECONDS)
-            .expect("expected regulated-product alert");
+        let alert = compliance_alert(
+            &answers,
+            "Fornitore",
+            REGULATED_PRODUCT_HIGH_RISK_TS + DAY_SECONDS,
+        )
+        .expect("expected regulated-product alert");
         assert!(alert.contains("prodotti regolati"));
         assert!(alert.contains("02/08/2028"));
     }

@@ -16,12 +16,12 @@ pub const REGISTRY: &[ModuleInfo] = &[
     ModuleInfo {
         id: "ai-act",
         name: "AI Act",
-        version: "0.1.0",
-        regulation: "Regolamento (UE) 2024/1689",
+        version: "1.00.02",
+        regulation: "Regolamenti (UE) 2024/1689 e 2026/1744",
         published_on: Some("2024-07-12"),
         effective_on: Some("2024-08-01"),
         next_applicable_on: Some("2026-08-02"),
-        verified_on: Some("2026-07-16"),
+        verified_on: Some("2026-07-26"),
         enabled: true,
     },
     ModuleInfo {

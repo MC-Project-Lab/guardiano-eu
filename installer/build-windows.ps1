@@ -53,4 +53,4 @@ finally {
 }
 
 Write-Output $MainExe
-Write-Output (Join-Path $Output "Guardiano EU_0.1.0_x64-setup.exe")
+Write-Output (Join-Path $Output "Guardiano EU_1.00.02_x64-setup.exe")
