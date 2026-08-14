@@ -1,6 +1,6 @@
 # Guardiano EU
 
-Applicazione desktop locale per controllare e documentare i requisiti dell'AI Act.
+Applicazione desktop locale per controllare e documentare applicabilità, pratiche vietate, casi ad alto rischio, controlli principali e obblighi di trasparenza dell'AI Act, compreso l'articolo 50.
 
 Versione corrente: **1.00.02** — aggiornata al Regolamento (UE) 2026/1744.
 
@@ -10,7 +10,7 @@ Pagina ufficiale: https://www.mcprojectlab.com/guardiano-eu.html
 
 ## Cosa fa
 
-- guida l'utente attraverso 40 domande collegate agli articoli dell'AI Act;
+- guida l'utente attraverso 40 domande su applicabilità, conoscenza dell'AI, pratiche vietate, casi ad alto rischio, controlli principali, ruoli e trasparenza;
 - mostra un risultato chiaro, il motivo e le azioni da completare;
 - controlla singole operazioni e registra gli esiti;
 - esporta report in formato testo, Word e PDF;

@@ -1,8 +1,10 @@
 # Guida rapida — Guardiano EU
 
-Guardiano EU affianca le fonti ufficiali dell'Unione europea e aiuta a conservare controlli, azioni, report e operazioni nel tempo. Il report indica anche quali prove raccogliere e conservare. I dati restano sul computer.
+Guardiano EU affianca le fonti ufficiali dell'Unione europea e aiuta a controllare applicabilità, pratiche vietate, casi ad alto rischio, controlli principali e obblighi di trasparenza, compreso l'articolo 50. Conserva controlli, azioni, report e operazioni nel tempo. Il report indica anche quali prove raccogliere e conservare. I dati restano sul computer.
 
 Il Compliance Checker ufficiale aiuta a comprendere quali regole possono applicarsi. Guardiano EU serve a documentare il controllo e a gestire localmente ciò che deve essere fatto e conservato.
+
+Le 40 domande riguardano le aree indicate nella guida. Il risultato documenta il controllo svolto e non sostituisce una valutazione legale completa o una certificazione.
 
 ## Percorso consigliato
 
